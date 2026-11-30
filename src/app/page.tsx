@@ -1,102 +1,136 @@
-import Image from "next/image";
+import { Fragment } from "react";
+import Link from "next/link";
+import { ArrowRight, BookCheck, ChevronDown, Gauge, Scale } from "lucide-react";
+import { BackgroundSlideshow } from "@/components/brand/background-slideshow";
+import { Logo } from "@/components/brand/logo";
+import { SiteHeader } from "@/components/layout/site-header";
+import { StructureGrid } from "@/components/home/structure-grid";
+import { getT } from "@/i18n/server";
 
-export default function Home() {
+export default async function HomePage() {
+  const t = await getT();
+  const features = [
+    { icon: BookCheck, text: t("home.features.sources") },
+    { icon: Scale, text: t("home.features.cases") },
+    { icon: Gauge, text: t("home.features.forecast") },
+  ];
+  const steps = ["1", "2", "3"].map((n) => ({ n, text: t(`home.steps.${n}`) }));
+  const slogan = t("home.heroSlogan").split("·").map((w) => w.trim());
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="flex min-h-dvh flex-col">
+      <main className="flex-1">
+        {/* ───────── Hero ───────── */}
+        <section className="relative isolate overflow-hidden bg-primary text-white">
+          <BackgroundSlideshow dots="right" />
+          {/* Chapda quyuq (matn o'qilishi uchun), o'ngda rasm ochiq; pastda keyingi bo'limga silliq o'tish */}
+          <div className="absolute inset-0 -z-20 bg-gradient-to-r from-primary/95 via-primary/70 to-primary/15" />
+          <div className="absolute inset-0 -z-20 bg-gradient-to-b from-primary/60 via-transparent to-primary" />
+          <div className="bg-grid absolute inset-0 -z-10 opacity-[0.04]" />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+          <SiteHeader />
+
+          <div className="mx-auto max-w-6xl px-4 pt-36 pb-44 sm:px-6 sm:pt-44 sm:pb-56 lg:pt-52">
+            <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.24em] text-gold uppercase">
+              <span className="h-px w-10 bg-gold" />
+              {t("home.eyebrow")}
+            </p>
+
+            <h1 className="mt-6 max-w-3xl">
+              <span className="block text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-6xl lg:text-7xl">
+                {t("home.heroTitle")}
+              </span>
+              {/* Shior: oltin, uch so'z romb bilan ajratilgan */}
+              <span className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-2xl font-semibold text-gold sm:text-4xl">
+                {slogan.map((w, i) => (
+                  <Fragment key={w}>
+                    {i > 0 && <span className="size-2 rotate-45 bg-gold/60 sm:size-2.5" aria-hidden />}
+                    <span>{w}</span>
+                  </Fragment>
+                ))}
+              </span>
+            </h1>
+
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{t("home.heroText")}</p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link
+                href="/login"
+                className="group inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-6 text-base font-semibold text-gold-foreground shadow-lg shadow-black/25 transition hover:brightness-105"
+              >
+                {t("home.cta")}
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a
+                href="#qanday-ishlaydi"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 text-base font-medium backdrop-blur-md transition hover:bg-white/20"
+              >
+                {t("home.ctaSecondary")}
+                <ChevronDown className="size-4" />
+              </a>
+            </div>
+
+            {/* Imkoniyatlar: shisha kartochkalar */}
+            <ul className="mt-14 grid max-w-4xl gap-3 sm:grid-cols-3">
+              {features.map(({ icon: Icon, text }) => (
+                <li
+                  key={text}
+                  className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md"
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gold/20 text-gold ring-1 ring-gold/30">
+                    <Icon className="size-4.5" />
+                  </span>
+                  <span className="pt-0.5 text-sm leading-snug font-medium text-white/90">{text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ───────── Tuzilmalar: hero ustiga chiqib turadi ───────── */}
+        <section className="relative mx-auto -mt-28 max-w-6xl px-4 sm:-mt-32 sm:px-6">
+          <div className="rounded-3xl border bg-background/95 p-5 shadow-2xl shadow-primary/20 backdrop-blur sm:p-8">
+            <div className="mb-6 flex flex-col gap-1">
+              <h2 className="text-2xl font-bold text-primary sm:text-3xl">{t("home.title")}</h2>
+              <p className="text-sm text-muted-foreground sm:text-base">{t("home.subtitle")}</p>
+            </div>
+            <StructureGrid />
+          </div>
+        </section>
+
+        {/* ───────── Qanday ishlaydi ───────── */}
+        <section id="qanday-ishlaydi" className="mx-auto max-w-6xl scroll-mt-8 px-4 py-20 sm:px-6 sm:py-24">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold tracking-[0.24em] text-gold-foreground/70 uppercase">
+              {t("home.stepsTitle")}
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("home.stepsLead")}</h2>
+          </div>
+
+          <ol className="relative mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6">
+            {/* Qadamlarni bog'lovchi chiziq (faqat katta ekranda) */}
+            <div
+              aria-hidden
+              className="absolute top-7 right-[16.7%] left-[16.7%] hidden h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent sm:block"
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+            {steps.map((s) => (
+              <li key={s.n} className="relative flex flex-col items-center text-center">
+                <span className="relative grid size-14 place-items-center rounded-2xl bg-primary text-xl font-bold text-gold shadow-lg shadow-primary/25 ring-4 ring-background">
+                  {s.n}
+                </span>
+                <p className="mt-5 max-w-[16rem] text-base leading-snug font-medium text-foreground/90">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* ───────── Footer ───────── */}
+      <footer className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
+          <Logo tone="light" />
+          <p className="text-sm text-primary-foreground/60">{t("footer.rights")}</p>
+        </div>
       </footer>
     </div>
   );

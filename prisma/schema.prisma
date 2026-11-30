@@ -1,0 +1,455 @@
+// TayyorMi? — ma'lumotlar modeli (Prisma + PostgreSQL)
+//
+// Asosiy g'oya: hamma narsa Structure (tuzilma) atrofida. MVP'da faqat
+// Bojxona faol, lekin modellar 5 ta tuzilmaga tayyor.
+//
+// AI yaratgan kontent (savol, kazus, video) uchun yagona ContentStatus:
+// PENDING -> (o'qituvchi) -> APPROVED | REJECTED.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Nomlar Neon'ning «Copy .env» natijasiga mos
+  url       = env("DATABASE_URL_POOLED") // pooler orqali — ilova so'rovlari
+  directUrl = env("DATABASE_URL") // to'g'ridan-to'g'ri — migratsiya va db push
+}
+
+// ───────────────────────── Enumlar ─────────────────────────
+
+enum Role {
+  ADMIN
+  TEACHER
+  CADET
+}
+
+/// Nazorat turi: mavzu qaysi nazoratga kiradi
+enum ControlKind {
+  ORALIQ_1
+  ORALIQ_2
+  YAKUNIY
+}
+
+enum LessonKind {
+  LECTURE // ma'ruza
+  PRACTICE // amaliy
+  SEMINAR // seminar
+  OTHER // jismoniy tayyorgarlik, mustaqil ta'lim va h.k.
+}
+
+enum ContentStatus {
+  PENDING // «Tasdiqlash kutilmoqda»
+  APPROVED
+  REJECTED
+}
+
+enum MaterialSource {
+  PDF
+  DOCX
+  TEXT
+}
+
+enum QuestionKind {
+  TEST // 4 variant, 10 ta
+  QUIZ // tezkor, 5 ta
+  PRE_POST // modda sahifasidagi oldin/keyin savollari
+}
+
+enum VideoKind {
+  UPLOAD_MP4
+  YOUTUBE
+  AI_GENERATED
+}
+
+enum AttemptKind {
+  TEST
+  QUIZ
+  CASE
+  REVIEW // xatolar daftaridan takrorlash
+  MOCK // P1: sinov nazorati
+  DOC_TRAINER // P1: hujjat trenajyori
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED // sinov nazoratida to'liq ekrandan chiqilganda
+}
+
+// ───────────────────── Tuzilma va foydalanuvchilar ─────────────────────
+
+model Structure {
+  id       String  @id @default(cuid())
+  code     String  @unique // customs | mvd | prosecutor | guard | emergency
+  name     String
+  isActive Boolean @default(false)
+  order    Int     @default(0)
+
+  users          User[]
+  groups         Group[]
+  subjects       Subject[]
+  legalDocuments LegalDocument[]
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  login              String   @unique
+  passwordHash       String
+  fullName           String // F.I.Sh. — hech qachon AI API'ga yuborilmaydi
+  role               Role
+  isBlocked          Boolean  @default(false)
+  mustChangePassword Boolean  @default(true) // vaqtinchalik parol bilan yaratilganda
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  structureId String
+  structure   Structure @relation(fields: [structureId], references: [id])
+  groupId     String? // faqat kursantlar uchun
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  subjectsCreated  Subject[]
+  materials        Material[]
+  attempts         Attempt[]
+  caseAnswers      CaseAnswer[]
+  mistakeReviews   MistakeReview[]
+  prePostResults   PrePostResult[]
+  videosCreated    ArticleVideo[]  @relation("VideoCreator")
+  questionsCreated Question[]      @relation("QuestionCreator")
+  casesCreated     CaseTask[]      @relation("CaseCreator")
+
+  @@index([structureId, role])
+}
+
+model Group {
+  id          String    @id @default(cuid())
+  name        String
+  structureId String
+  structure   Structure @relation(fields: [structureId], references: [id])
+  createdAt   DateTime  @default(now())
+
+  users   User[]
+  lessons Lesson[]
+
+  @@unique([structureId, name])
+}
+
+// ───────────────────────── O'quv reja ─────────────────────────
+
+model Subject {
+  id          String    @id @default(cuid())
+  name        String
+  structureId String
+  structure   Structure @relation(fields: [structureId], references: [id])
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  topics        Topic[]
+  controlEvents ControlEvent[]
+  attempts      Attempt[]
+  lessons       Lesson[]
+}
+
+model Topic {
+  id          String      @id @default(cuid())
+  subjectId   String
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  order       Int // o'quv reja tartibi
+  title       String
+  controlKind ControlKind // qaysi nazoratga kiradi
+
+  materials     Material[]
+  chunks        MaterialChunk[]
+  legalArticles LegalArticle[]
+  questions     Question[]
+  caseTasks     CaseTask[]
+  answers       AttemptAnswer[]
+
+  @@unique([subjectId, order])
+}
+
+/// Nazorat sanasi. Har fan uchun har turdan bittadan.
+model ControlEvent {
+  id        String      @id @default(cuid())
+  subjectId String
+  subject   Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  kind      ControlKind
+  date      DateTime    @db.Date
+
+  @@unique([subjectId, kind])
+}
+
+/// Dars jadvali. date == null — har hafta takrorlanadigan dars (weekday + slot bo'yicha).
+/// date to'ldirilgan bo'lsa — shu sanadagi bir martalik o'zgarish: o'sha kun va para uchun
+/// haftalik darsning o'rnini bosadi (isChanged bilan «o'zgardi» belgisi chiqadi).
+model Lesson {
+  id          String     @id @default(cuid())
+  groupId     String
+  group       Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  subjectId   String?
+  subject     Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  title       String
+  kind        LessonKind @default(LECTURE)
+  room        String?
+  weekday     Int // 1 = dushanba ... 6 = shanba
+  slot        Int // para raqami: 1..5
+  date        DateTime?  @db.Date
+  isChanged   Boolean    @default(false)
+  isCancelled Boolean    @default(false) // shu sanada dars bo'lmaydi
+  note        String? // «305-xonaga ko'chirildi»
+  createdAt   DateTime   @default(now())
+
+  @@index([groupId, weekday, slot])
+  @@index([groupId, date])
+}
+
+// ───────────────────────── Materiallar (RAG) ─────────────────────────
+
+model Material {
+  id          String         @id @default(cuid())
+  topicId     String
+  topic       Topic          @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  title       String
+  source      MaterialSource
+  fileName    String?
+  createdById String?
+  createdBy   User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  chunks MaterialChunk[]
+}
+
+/// Materialning bo'lagi. topicId takrorlanadi — mavzu bo'yicha tez qidirish uchun.
+model MaterialChunk {
+  id         String   @id @default(cuid())
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  topicId    String
+  topic      Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  index      Int // «N-bo'lak» (1 dan boshlanadi)
+  text       String
+
+  questions Question[]
+
+  @@unique([materialId, index])
+  @@index([topicId])
+}
+
+// ───────────────────────── Normativ hujjatlar ─────────────────────────
+
+model LegalDocument {
+  id          String    @id @default(cuid())
+  structureId String
+  structure   Structure @relation(fields: [structureId], references: [id])
+  title       String // «O'zbekiston Respublikasining Bojxona kodeksi»
+  sourceUrl   String?
+
+  articles LegalArticle[]
+
+  @@unique([structureId, title])
+}
+
+model LegalArticle {
+  id            String        @id @default(cuid())
+  documentId    String
+  document      LegalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  number        String // «12», «12-1» kabi bo'lishi mumkin, shuning uchun String
+  sortKey       Int           @default(0) // ro'yxatda tartiblash uchun
+  title         String
+  text          String
+  topicHint     String? // JSON'dagi «mavzu» maydoni, aynan shunday
+  topicId       String? // topicHint mavzu nomiga mos kelsa — bog'lanadi
+  topic         Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  isPlaceholder Boolean       @default(false) // «[lex.uz'dan rasmiy matnni qo'ying]» namunasi
+  pdfPage       Int? // hujjat PDF'idagi sahifa (modda shu betdan boshlanadi)
+
+  videos         ArticleVideo[]
+  scenario       Scenario?
+  questions      Question[]
+  caseTasks      CaseTask[]
+  prePostResults PrePostResult[]
+
+  @@unique([documentId, number])
+}
+
+/// Modda videosi: o'qituvchi yuklagan (mp4/YouTube) yoki AI ssenariy (Remotion).
+model ArticleVideo {
+  id          String        @id @default(cuid())
+  articleId   String
+  article     LegalArticle  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  kind        VideoKind
+  url         String? // mp4 yoki YouTube havolasi
+  script      Json? // AI_GENERATED: sahnalar ssenariysi (zod bilan tekshirilgan)
+  status      ContentStatus @default(PENDING)
+  createdById String?
+  createdBy   User?         @relation("VideoCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([articleId, status])
+}
+
+/// «Voqeali misol» keshi: bitta modda — bitta saqlangan voqea.
+model Scenario {
+  id        String       @id @default(cuid())
+  articleId String       @unique
+  article   LegalArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  data      Json
+  model     String? // qaysi AI model yaratgani (yoki "demo-fallback")
+  createdAt DateTime     @default(now())
+}
+
+// ───────────────────────── Savollar va kazuslar ─────────────────────────
+
+/// Test/quiz savoli. Manba majburiy: modda YOKI material bo'lagi.
+model Question {
+  id           String         @id @default(cuid())
+  kind         QuestionKind
+  topicId      String?
+  topic        Topic?         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  text         String
+  options      Json // string[4]
+  correctIndex Int
+  explanation  String
+  articleId    String?
+  article      LegalArticle?  @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  chunkId      String?
+  chunk        MaterialChunk? @relation(fields: [chunkId], references: [id], onDelete: SetNull)
+  sourceLabel  String // «Bojxona kodeksi, 12-modda» yoki «Darslik, 3-bo'lak»
+  status       ContentStatus  @default(APPROVED) // testlar avtomatik; xohlasa o'qituvchi rad etadi
+  createdById  String?
+  createdBy    User?          @relation("QuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+
+  answers        AttemptAnswer[]
+  mistakeReviews MistakeReview[]
+
+  @@index([topicId, kind, status])
+}
+
+model CaseTask {
+  id          String        @id @default(cuid())
+  topicId     String
+  topic       Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  title       String
+  fabula      String // voqea matni
+  task        String // kursantga savol
+  modelAnswer String // namunaviy to'g'ri javob
+  rubric      Json? // 4 mezon bo'yicha kutilgan elementlar
+  articleId   String?
+  article     LegalArticle? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  sourceLabel String
+  status      ContentStatus @default(PENDING) // faqat APPROVED — umumiy bazada
+  createdById String?
+  createdBy   User?         @relation("CaseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+
+  answers CaseAnswer[]
+
+  @@index([topicId, status])
+}
+
+// ───────────────────────── Urinishlar va natijalar ─────────────────────────
+
+model Attempt {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         AttemptKind
+  status       AttemptStatus @default(IN_PROGRESS)
+  subjectId    String?
+  subject      Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  controlKind  ControlKind? // qaysi nazoratga tayyorlanyapti
+  score        Float? // 0..100
+  timeLimitSec Int? // P1: sinov nazorati
+  startedAt    DateTime      @default(now())
+  finishedAt   DateTime?
+
+  answers     AttemptAnswer[]
+  caseAnswers CaseAnswer[]
+
+  @@index([userId, status])
+}
+
+/// Har bir savolga javob. Mavzu bo'yicha prognoz shu jadvaldan hisoblanadi.
+model AttemptAnswer {
+  id            String    @id @default(cuid())
+  attemptId     String
+  attempt       Attempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  topicId       String? // tez agregatsiya uchun nusxa
+  topic         Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  position      Int
+  selectedIndex Int?
+  isCorrect     Boolean?
+  answeredAt    DateTime?
+
+  @@unique([attemptId, position])
+  @@index([topicId])
+}
+
+/// Kazus javobi va 4 mezon bo'yicha baho (har biri 0..25).
+model CaseAnswer {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  caseTaskId String
+  caseTask   CaseTask @relation(fields: [caseTaskId], references: [id], onDelete: Cascade)
+  attemptId  String?
+  attempt    Attempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+  answerText String
+
+  scoreIdentification Int? // Huquqbuzarlikni aniqlash
+  scoreNorm           Int? // Normani to'g'ri ko'rsatish
+  scoreProcedure      Int? // Harakatlar tartibi
+  scoreReasoning      Int? // Qarorning asoslanganligi
+  total               Int? // 0..100
+  feedback            Json? // har mezon izohi, «qaysi bosqichda xato», manbalar
+  createdAt           DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Xatolar daftari: 1 -> 3 -> 7 kun.
+model MistakeReview {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId   String
+  question     Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  stage        Int      @default(0) // 0: 1 kun, 1: 3 kun, 2: 7 kun, 3: yopildi
+  nextReviewAt DateTime
+  resolved     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, questionId])
+  @@index([userId, nextReviewAt])
+}
+
+/// Modda bo'yicha oldin/keyin testi (ta'lim samarasini o'lchash).
+model PrePostResult {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String
+  article   LegalArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  preScore  Int? // 0..3
+  postScore Int? // 0..3
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([articleId])
+}
+
+// ───────────────────────── P1: hujjat trenajyori ─────────────────────────
+
+model DocumentSample {
+  id      String @id @default(cuid())
+  title   String
+  docType String // deklaratsiya | invoys | yuk_hujjati
+  fields  Json // [{key, label, value}]
+  errors  Json // [{key, izoh}] — to'g'ri javoblar
+}

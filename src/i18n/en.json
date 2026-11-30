@@ -1,0 +1,110 @@
+{
+  "app": {
+    "name": "TayyorMi?",
+    "tagline": "A platform for systematic exam preparation",
+    "description": "An AI-powered preparation platform for cadets of law enforcement educational institutions"
+  },
+  "lang": {
+    "uz": "O'zbekcha",
+    "ru": "Русский",
+    "en": "English",
+    "soon": "Soon"
+  },
+  "home": {
+    "title": "Choose your institution",
+    "subtitle": "The platform is built on each institution's study materials and legal documents",
+    "soonBadge": "Soon",
+    "soonToast": "This track will launch soon",
+    "enter": "Sign in",
+    "features": {
+      "sources": "Every question is linked to a source",
+      "cases": "Case studies are graded on 4 criteria",
+      "forecast": "Readiness forecast before each assessment"
+    },
+    "eyebrow": "For law enforcement agencies",
+    "heroTitle": "Prepare systematically for every assessment",
+    "heroSlogan": "Knowledge · Law · Confidence",
+    "ctaSecondary": "How it works",
+    "stepsLead": "Ready for the assessment in three steps",
+    "heroText": "Tests, quizzes and case studies are built from study materials and legal documents, answers are graded, and your readiness for the assessment is forecast.",
+    "cta": "Enter the Customs track",
+    "activeLabel": "Active",
+    "activeDesc": "Customs law, code articles, case studies and readiness forecast",
+    "soonDesc": "Track in preparation",
+    "stepsTitle": "How it works",
+    "steps": {
+      "1": "Choose your institution and sign in with the login given by your administrator",
+      "2": "Practice by topic ahead of each assessment",
+      "3": "Close weak topics with the help of the forecast"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "empty": "No data yet",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "footer": {
+    "rights": "TayyorMi? — education hackathon MVP"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Your login and password are issued by the administrator",
+    "login": "Login",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Checking...",
+    "changeStructure": "Other institution",
+    "noRegister": "There is no sign-up — accounts are created by the administrator",
+    "errors": {
+      "required": "Enter your login and password",
+      "invalid": "Incorrect login or password",
+      "blocked": "This account is blocked. Contact the administrator",
+      "wrongStructure": "This account does not belong to the selected institution",
+      "inactiveStructure": "This track will launch soon",
+      "expired": "Your session has expired. Please sign in again"
+    },
+    "logout": "Sign out",
+    "change": {
+      "title": "Change your password",
+      "subtitle": "You signed in with a temporary password. Set a new password to continue",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Save and continue",
+      "rules": "At least 8 characters, with letters and digits",
+      "mismatch": "Passwords do not match",
+      "wrongCurrent": "The current password is incorrect",
+      "same": "The new password must differ from the old one"
+    }
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "TEACHER": "Teacher",
+    "CADET": "Cadet"
+  },
+  "structures": {
+    "customs": "Customs Institute",
+    "mvd": "Ministry of Internal Affairs",
+    "prosecutor": "Prosecutor General's Office",
+    "guard": "National Guard",
+    "emergency": "Ministry of Emergency Situations"
+  },
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ]
+}

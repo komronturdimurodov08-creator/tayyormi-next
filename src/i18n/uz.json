@@ -1,0 +1,110 @@
+{
+  "app": {
+    "name": "TayyorMi?",
+    "tagline": "Nazoratga tizimli tayyorgarlik platformasi",
+    "description": "Huquqni muhofaza qiluvchi organlar ta'lim muassasalari kursantlari uchun AI asosidagi tayyorgarlik platformasi"
+  },
+  "lang": {
+    "uz": "O'zbekcha",
+    "ru": "Русский",
+    "en": "English",
+    "soon": "Tez orada"
+  },
+  "home": {
+    "title": "Tuzilmani tanlang",
+    "subtitle": "Platforma har bir tuzilmaning o'quv materiallari va normativ hujjatlari asosida ishlaydi",
+    "soonBadge": "Tez orada",
+    "soonToast": "Bu yo'nalish tez orada ishga tushadi",
+    "enter": "Kirish",
+    "features": {
+      "sources": "Har bir savol manbaga bog'langan",
+      "cases": "Kazuslar 4 mezon bo'yicha baholanadi",
+      "forecast": "Nazoratgacha tayyorgarlik prognozi"
+    },
+    "eyebrow": "Huquqni muhofaza qiluvchi organlar uchun",
+    "heroTitle": "Nazoratga tizimli tayyorlaning",
+    "heroSlogan": "Bilim · Qonun · Ishonch",
+    "ctaSecondary": "Qanday ishlaydi",
+    "stepsLead": "Uch qadamda nazoratga tayyor",
+    "heroText": "Test, quiz va kazuslar o'quv materiallari hamda normativ hujjatlar asosida tuziladi, javoblar baholanadi va nazoratgacha tayyorgarlik prognoz qilinadi.",
+    "cta": "Bojxona yo'nalishiga kirish",
+    "activeLabel": "Faol",
+    "activeDesc": "Bojxona huquqi, kodeks moddalari, kazuslar va tayyorgarlik prognozi",
+    "soonDesc": "Yo'nalish tayyorlanmoqda",
+    "stepsTitle": "Qanday ishlaydi",
+    "steps": {
+      "1": "Tuzilmani tanlang va admin bergan login bilan kiring",
+      "2": "Nazoratgacha mavzular bo'yicha mashq qiling",
+      "3": "Zaif mavzularni prognoz orqali yoping"
+    }
+  },
+  "common": {
+    "loading": "Yuklanmoqda...",
+    "error": "Xatolik yuz berdi",
+    "retry": "Qayta urinish",
+    "empty": "Hozircha ma'lumot yo'q",
+    "back": "Orqaga",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish"
+  },
+  "footer": {
+    "rights": "TayyorMi? — ta'lim xakatoni MVP"
+  },
+  "auth": {
+    "title": "Tizimga kirish",
+    "subtitle": "Login va parolni administrator beradi",
+    "login": "Login",
+    "password": "Parol",
+    "submit": "Kirish",
+    "submitting": "Tekshirilmoqda...",
+    "changeStructure": "Boshqa tuzilma",
+    "noRegister": "Ro'yxatdan o'tish yo'q — akkauntni administrator yaratadi",
+    "errors": {
+      "required": "Login va parolni kiriting",
+      "invalid": "Login yoki parol noto'g'ri",
+      "blocked": "Akkaunt bloklangan. Administratorga murojaat qiling",
+      "wrongStructure": "Bu akkaunt tanlangan tuzilmaga tegishli emas",
+      "inactiveStructure": "Bu yo'nalish tez orada ishga tushadi",
+      "expired": "Sessiya tugagan. Qaytadan kiring"
+    },
+    "logout": "Chiqish",
+    "change": {
+      "title": "Parolni almashtiring",
+      "subtitle": "Siz vaqtinchalik parol bilan kirdingiz. Davom etish uchun yangi parol o'rnating",
+      "current": "Joriy parol",
+      "new": "Yangi parol",
+      "confirm": "Yangi parolni takrorlang",
+      "submit": "Saqlash va davom etish",
+      "rules": "Kamida 8 belgi, harf va raqam bo'lsin",
+      "mismatch": "Parollar mos kelmadi",
+      "wrongCurrent": "Joriy parol noto'g'ri",
+      "same": "Yangi parol eskisidan farq qilishi kerak"
+    }
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "TEACHER": "O'qituvchi",
+    "CADET": "Kursant"
+  },
+  "structures": {
+    "customs": "Bojxona instituti",
+    "mvd": "Ichki ishlar vazirligi",
+    "prosecutor": "Bosh prokuratura",
+    "guard": "Milliy gvardiya",
+    "emergency": "Favqulodda vaziyatlar vazirligi"
+  },
+  "months": [
+    "yanvar",
+    "fevral",
+    "mart",
+    "aprel",
+    "may",
+    "iyun",
+    "iyul",
+    "avgust",
+    "sentabr",
+    "oktabr",
+    "noyabr",
+    "dekabr"
+  ]
+}
