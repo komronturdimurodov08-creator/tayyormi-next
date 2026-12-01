@@ -85,7 +85,6 @@ export default async function LoginPage({
           <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">{structureLabel(t, structure.code, structure.name)}</p>
           <p className="mt-1.5 text-xl font-semibold">{t("app.tagline")}</p>
         </div>
-        <p className="text-xs text-white/55">{t("footer.rights")}</p>
       </footer>
     </div>
   );

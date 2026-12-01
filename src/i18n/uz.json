@@ -47,9 +47,6 @@
     "save": "Saqlash",
     "cancel": "Bekor qilish"
   },
-  "footer": {
-    "rights": "TayyorMi? — ta'lim xakatoni MVP"
-  },
   "auth": {
     "title": "Tizimga kirish",
     "subtitle": "Login va parolni administrator beradi",

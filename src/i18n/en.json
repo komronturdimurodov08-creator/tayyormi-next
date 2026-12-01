@@ -47,9 +47,6 @@
     "save": "Save",
     "cancel": "Cancel"
   },
-  "footer": {
-    "rights": "TayyorMi? — education hackathon MVP"
-  },
   "auth": {
     "title": "Sign in",
     "subtitle": "Your login and password are issued by the administrator",

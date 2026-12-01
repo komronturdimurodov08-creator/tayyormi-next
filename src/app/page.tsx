@@ -129,7 +129,6 @@ export default async function HomePage() {
       <footer className="bg-primary text-primary-foreground">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
           <Logo tone="light" />
-          <p className="text-sm text-primary-foreground/60">{t("footer.rights")}</p>
         </div>
       </footer>
     </div>
