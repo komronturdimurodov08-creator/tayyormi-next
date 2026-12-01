@@ -85,10 +85,10 @@
   },
   "structures": {
     "customs": "Bojxona instituti",
-    "mvd": "Ichki ishlar vazirligi",
-    "prosecutor": "Bosh prokuratura",
-    "guard": "Milliy gvardiya",
-    "emergency": "Favqulodda vaziyatlar vazirligi"
+    "mvd": "Ichki ishlar vazirligi akademiyasi",
+    "prosecutor": "Huquqni muhofaza qilish akademiyasi",
+    "guard": "Jamoat xavfsizligi universiteti",
+    "emergency": "Favqulodda vaziyatlar vazirligi universiteti"
   },
   "months": [
     "yanvar",

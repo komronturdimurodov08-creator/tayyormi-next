@@ -85,10 +85,10 @@
   },
   "structures": {
     "customs": "Customs Institute",
-    "mvd": "Ministry of Internal Affairs",
-    "prosecutor": "Prosecutor General's Office",
-    "guard": "National Guard",
-    "emergency": "Ministry of Emergency Situations"
+    "mvd": "Academy of the Ministry of Internal Affairs",
+    "prosecutor": "Law Enforcement Academy",
+    "guard": "University of Public Security",
+    "emergency": "University of the Ministry of Emergency Situations"
   },
   "months": [
     "January",
